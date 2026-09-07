@@ -33,21 +33,30 @@ export default function Home() {
     const result = await signIn("credentials", { email: values.email, password: values.password, redirect: false });
     if (result?.error) { setAuthError("Email hoặc mật khẩu không đúng"); return; }
     setAuthOpen(false);
-    setOrderOpen(true);
+    setOrderOpen(false);
     setOrderState("idle");
   }
 
   async function submitOrder(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setOrderState("loading");
-    const response = await fetch("/api/orders", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(Object.fromEntries(new FormData(event.currentTarget).entries())) });
+    const response = await fetch("/api/orders", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ plan: plan.name, billing, price }) });
     setOrderState(response.ok ? "success" : "error");
   }
 
   function buy() {
     if (!session?.user) { setAuthMode("login"); setAuthOpen(true); return; }
-    setOrderState("idle");
-    setOrderOpen(true);
+    setOrderState("loading");
+    void fetch("/api/orders", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ plan: plan.name, billing, price }) })
+      .then((response) => {
+        if (!response.ok) throw new Error("order failed");
+        setOrderState("success");
+        setOrderOpen(true);
+      })
+      .catch(() => {
+        setOrderState("error");
+        window.alert("Chưa gửi được yêu cầu. Vui lòng thử lại sau.");
+      });
   }
 
   return <main>

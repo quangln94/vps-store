@@ -2,11 +2,6 @@ import { NextResponse } from "next/server";
 import { auth } from "@/auth";
 
 type OrderPayload = {
-  name?: string;
-  email?: string;
-  telegram?: string;
-  phone?: string;
-  note?: string;
   plan?: string;
   billing?: string;
   price?: string;
@@ -23,18 +18,9 @@ export async function POST(request: Request) {
   }
 
   const body = (await request.json()) as OrderPayload;
-  const order = {
-    name: clean(body.name),
-    email: clean(body.email),
-    telegram: clean(body.telegram),
-    phone: clean(body.phone),
-    note: clean(body.note),
-    plan: clean(body.plan),
-    billing: clean(body.billing),
-    price: clean(body.price),
-  };
+  const order = { name: session.user.name?.trim() || "Khách hàng", email: session.user.email, plan: clean(body.plan), billing: clean(body.billing), price: clean(body.price) };
 
-  if (!order.name || !order.email || !order.telegram || !order.phone || !order.plan) {
+  if (!order.plan) {
     return NextResponse.json({ error: "Thiếu thông tin bắt buộc" }, { status: 400 });
   }
 
@@ -46,10 +32,8 @@ export async function POST(request: Request) {
     `ĐƠN YÊU CẦU VPS - ${order.plan}`,
     `Khách hàng: ${order.name}`,
     `Email: ${order.email}`,
-    `Telegram: ${order.telegram}`,
-    `Điện thoại: ${order.phone}`,
     `Chu kỳ: ${order.billing === "annual" ? "Theo năm" : "Theo tháng"} - ${order.price}k/tháng`,
-    `Ghi chú: ${order.note || "Không có"}`,
+    "Khách không cần điền thêm thông tin. Vui lòng liên hệ theo email tài khoản.",
   ].join("\n");
 
   if (!resendKey || !emailRecipient || !telegramToken || !telegramChatId) {
