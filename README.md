@@ -4,19 +4,19 @@ Website nhận thông tin đặt VPS, yêu cầu khách đăng nhập bằng Goo
 
 ## Cấu hình Google SSO
 
-Copy `.env.example` thành `.env.local` khi chạy local, hoặc thêm các biến tương tự trong Vercel Project Settings → Environment Variables:
+Trong Vercel Project Settings → Environment Variables, thêm các biến cho môi trường `Production`:
 
 ```env
 AUTH_SECRET=chuoi_ngau_nhien_dai
 AUTH_GOOGLE_ID=google_oauth_client_id
 AUTH_GOOGLE_SECRET=google_oauth_client_secret
+AUTH_URL=https://vps-store-two.vercel.app
 ```
 
 Tạo OAuth Client trong Google Cloud Console với callback URLs:
 
 ```text
-http://localhost:3000/api/auth/callback/google
-https://your-domain.vercel.app/api/auth/callback/google
+https://vps-store-two.vercel.app/api/auth/callback/google
 ```
 
 Nếu thiếu ba biến `AUTH_*`, endpoint `/api/auth/providers` sẽ trả lỗi cấu hình và đăng nhập Google không thể hoạt động.
