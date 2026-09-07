@@ -19,7 +19,7 @@ function clean(value: unknown) {
 export async function POST(request: Request) {
   const session = await auth();
   if (!session?.user?.email) {
-    return NextResponse.json({ error: "Bạn cần đăng nhập bằng Google trước" }, { status: 401 });
+    return NextResponse.json({ error: "Bạn cần đăng nhập trước" }, { status: 401 });
   }
 
   const body = (await request.json()) as OrderPayload;

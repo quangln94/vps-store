@@ -1,66 +1,42 @@
 # Nova VPS
 
-Website nhận thông tin đặt VPS, yêu cầu khách đăng nhập bằng Google trước khi gửi form. Đơn hàng được gửi đến email vận hành và Telegram để tạo VPS thủ công.
+Website nhận thông tin đặt VPS. Khách cần đăng ký và đăng nhập bằng email/mật khẩu trước khi gửi yêu cầu. Đơn hàng được gửi đến email vận hành và Telegram để tạo VPS thủ công.
 
-## Cấu hình Google SSO
-
-Trong Vercel Project Settings → Environment Variables, thêm các biến cho môi trường `Production`:
+## Biến môi trường Vercel
 
 ```env
 AUTH_SECRET=chuoi_ngau_nhien_dai
-AUTH_GOOGLE_ID=google_oauth_client_id
-AUTH_GOOGLE_SECRET=google_oauth_client_secret
 AUTH_URL=https://vps-store-two.vercel.app
-```
-
-Tạo OAuth Client trong Google Cloud Console với callback URLs:
-
-```text
-https://vps-store-two.vercel.app/api/auth/callback/google
-```
-
-Nếu thiếu ba biến `AUTH_*`, endpoint `/api/auth/providers` sẽ trả lỗi cấu hình và đăng nhập Google không thể hoạt động.
-
-## Cấu hình nhận đơn
-
-```env
+SUPABASE_URL=https://your-project.supabase.co
+SUPABASE_SERVICE_ROLE_KEY=your_service_role_key
 RESEND_API_KEY=re_xxxxxxxxx
 ORDER_EMAIL=you@example.com
 TELEGRAM_BOT_TOKEN=123456789:replace_me
 TELEGRAM_CHAT_ID=-1001234567890
 ```
 
-## Getting Started
+## Tạo bảng users trong Supabase
 
-First, run the development server:
+Chạy SQL sau trong Supabase SQL Editor. Bảng không bật public access; app dùng service role key ở server để truy vấn.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+```sql
+create table public.users (
+  id uuid primary key default gen_random_uuid(),
+  name text not null,
+  email text not null unique,
+  password_hash text not null,
+  created_at timestamptz not null default now()
+);
+
+alter table public.users enable row level security;
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Không đưa `SUPABASE_SERVICE_ROLE_KEY` lên GitHub hoặc vào client-side code.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Google OAuth
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Project không còn sử dụng Google OAuth. Auth.js chỉ dùng Credentials Provider với tài khoản lưu trong Supabase.
 
-## Learn More
+## Deploy
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Import repository `quangln94/vps-store` vào Vercel, thêm các biến môi trường cho Production rồi deploy. Mỗi lần push vào branch `main`, Vercel sẽ tự build lại.
